@@ -1,28 +1,63 @@
 #include <SFML/Graphics.hpp>
-#include "./objects/grid.hpp"
+#include <glm/vec2.hpp>
+#include <thread>
+#include <chrono>
+#include "./objects/eventManager.hpp"
 
 int main()
 {
     sf::RenderWindow window(sf::VideoMode(1500, 750), "The grid is working !");
     window.setFramerateLimit(60);
-    window.setVerticalSyncEnabled(true);
 
-    Grid grille(100, 50);
+    sf::Clock clock;
+    sf::Time accumulator = sf::Time::Zero;
+    const sf::Time moveInterval = sf::milliseconds(100);
+
+    EventManager eventManager;
+
+    const float tilesize = 15;
+
+    Grid grille(100, 50, tilesize);
+
+    glm::vec2 headPosition{13, 10};
+
+    std::vector<glm::vec2> body = {
+        {10, 10},
+        {11, 10},
+        {12, 10}};
+
+    Snake player(EAST, headPosition, body);
+
+    std::vector<Apple> &apples = grille.getApples();
 
     while (window.isOpen())
     {
+        sf::Time elapsed = clock.restart();
+        accumulator += elapsed;
+
         sf::Event event;
         while (window.pollEvent(event))
         {
-            if (event.type == sf::Event::Closed)
-                window.close();
+            eventManager.update(window, event, player);
         }
+
+        while (accumulator >= moveInterval)
+        {
+            player.update(apples, grille);
+            accumulator -= moveInterval;
+        }
+
+        grille.update();
 
         window.clear();
 
         // Dessin des éléments de la scène
         grille.draw(window);
-
+        for (Apple apple : apples)
+        {
+            apple.draw(window, tilesize);
+        }
+        player.draw(window, tilesize);
         window.display();
     }
     return 0;
