@@ -1,6 +1,6 @@
 #include "snake.hpp"
 
-Snake::Snake(Directions direction, glm::vec2 headPosition, std::vector<glm::vec2> positions) : direction(direction), headPosition(headPosition), positions(positions)
+Snake::Snake(bool isAI, Directions direction, glm::vec2 headPosition, std::vector<glm::vec2> positions) : isAI(isAI), direction(direction), headPosition(headPosition), positions(positions)
 {
 }
 

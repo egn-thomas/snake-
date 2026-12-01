@@ -22,12 +22,20 @@ int main()
     glm::vec2 headPosition{13, 10};
 
     std::vector<glm::vec2> body = {
-        {10, 10},
+        {12, 10},
         {11, 10},
-        {12, 10}};
+        {10, 10}};
 
-    Snake player(EAST, headPosition, body);
+    Snake player(false, EAST, headPosition, body);
 
+    glm::vec2 headPositionAI{13, 30};
+
+    std::vector<glm::vec2> bodyAI = {
+        {12, 30},
+        {11, 30},
+        {10, 30}};
+
+    Snake AI(true, EAST, headPositionAI, bodyAI);
     std::vector<Apple> &apples = grille.getApples();
 
     while (window.isOpen())

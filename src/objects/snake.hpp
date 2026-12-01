@@ -8,6 +8,8 @@
 class Snake
 {
 private:
+    bool isAI;
+
     int size = 10;
 
     glm::vec2 headPosition;
@@ -19,7 +21,7 @@ private:
     bool isDead = false;
 
 public:
-    Snake(Directions direction, glm::vec2 headPosition, std::vector<glm::vec2> positions);
+    Snake(bool isAI, Directions direction, glm::vec2 headPosition, std::vector<glm::vec2> positions);
     ~Snake();
 
     void update(std::vector<Apple> &apples, Grid &grille);
