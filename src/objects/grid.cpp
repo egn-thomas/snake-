@@ -1,4 +1,5 @@
 #include "grid.hpp"
+#include <algorithm>
 #include <stdexcept>
 
 /**
@@ -33,19 +34,22 @@ Grid::Grid(int width, int height, float tileSize) : width(width), height(height)
                 murs[i][j] = true;
             }
 
-            sf::RectangleShape rectangle = sf::RectangleShape({this->tileSize - 2, this->tileSize - 2});
+            sf::RectangleShape rectangle;
 
-            rectangle.setPosition({tileSize * i + 1, tileSize * j + 1});
             if (murs[i][j])
             {
-                rectangle.setFillColor(sf::Color(100, 100, 100));
+                rectangle = sf::RectangleShape({this->tileSize, this->tileSize});
+                rectangle.setPosition({tileSize * i, tileSize * j});
+                rectangle.setFillColor(sf::Color(50, 0, 50));
             }
             else
             {
+                rectangle = sf::RectangleShape({this->tileSize - 2, this->tileSize - 2});
+                rectangle.setPosition({tileSize * i + 1, tileSize * j + 1});
                 rectangle.setFillColor(sf::Color(20, 20, 20));
+                rectangle.setOutlineThickness(1);
+                rectangle.setOutlineColor(sf::Color(0, 0, 0, 150));
             }
-            rectangle.setOutlineThickness(1);
-            rectangle.setOutlineColor(sf::Color(0, 0, 0, 150));
 
             tuiles[i][j] = rectangle;
         }
@@ -56,21 +60,45 @@ Grid::~Grid()
 {
 }
 
-void Grid::update()
+void Grid::update(const std::vector<std::vector<bool>> &availableTiles)
 {
     if (this->apples.size() < this->appleLimit)
     {
+        if (availableTiles.size() != static_cast<std::size_t>(this->width))
+        {
+            throw std::invalid_argument("availableTiles doit correspondre aux dimensions de la grille");
+        }
+
+        std::vector<glm::vec2> freeTiles;
+        for (int x = 0; x < this->width; ++x)
+        {
+            if (availableTiles[x].size() != static_cast<std::size_t>(this->height))
+            {
+                throw std::invalid_argument("availableTiles doit correspondre aux dimensions de la grille");
+            }
+
+            for (int y = 0; y < this->height; ++y)
+            {
+                if (!availableTiles[x][y])
+                    continue;
+
+                const bool hasApple = std::any_of(this->apples.begin(), this->apples.end(), [x, y](const Apple &apple)
+                                                  {
+                                                      const glm::vec2 position = apple.getPosition();
+                                                      return position.x == x && position.y == y;
+                                                  });
+                if (!hasApple)
+                    freeTiles.emplace_back(x, y);
+            }
+        }
+
+        if (freeTiles.empty())
+            return;
+
         std::random_device rd;
         std::mt19937 gen(rd());
-
-        std::uniform_int_distribution<int> distrib_int1(0, this->width - 1);
-        double x = distrib_int1(gen);
-        std::uniform_int_distribution<int> distrib_int2(0, this->height - 1);
-        double y = distrib_int2(gen);
-
-        Apple apple = Apple({x, y});
-
-        this->apples.push_back(apple);
+        std::uniform_int_distribution<std::size_t> distribution(0, freeTiles.size() - 1);
+        this->apples.emplace_back(freeTiles[distribution(gen)]);
     }
 }
 
@@ -114,12 +142,12 @@ bool Grid::setHeight(int size)
     }
 }
 
-int Grid::getWidth()
+int Grid::getWidth() const
 {
     return (width);
 }
 
-int Grid::getHeight()
+int Grid::getHeight() const
 {
     return (height);
 }

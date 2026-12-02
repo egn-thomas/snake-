@@ -1,6 +1,7 @@
 #include "snake.hpp"
+#include <algorithm>
 
-Snake::Snake(bool isAI, Directions direction, glm::vec2 headPosition, std::vector<glm::vec2> positions) : isAI(isAI), direction(direction), headPosition(headPosition), positions(positions)
+Snake::Snake(bool isAI, Directions direction, glm::vec2 headPosition, std::vector<glm::vec2> positions, sf::Color color) : isAI(isAI), direction(direction), headPosition(headPosition), positions(positions), color(color)
 {
 }
 
@@ -8,15 +9,22 @@ Snake::~Snake()
 {
 }
 
-void Snake::update(std::vector<Apple> &apples, Grid &grille)
+void Snake::dead()
+{
+    this->isDead = true;
+}
+
+void Snake::update(std::vector<Apple> &apples, Grid &grille, const std::vector<std::vector<bool>> &possibleTiles)
 {
     if (this->isDead)
         return;
+
     for (size_t i = 0; i < apples.size(); ++i)
     {
         if (this->headPosition == apples[i].getPosition())
         {
             this->size *= 1.2;
+            this->score *= 1.5;
 
             apples.erase(apples.begin() + i);
 
@@ -24,16 +32,24 @@ void Snake::update(std::vector<Apple> &apples, Grid &grille)
         }
     }
 
-    if (!pendingDirections.empty())
+    if (this->isAI)
     {
-        direction = pendingDirections.front();
-        pendingDirections.pop_front();
+        direction = chooseDirection(possibleTiles, apples.front(), grille);
+    }
+    else
+    {
+        if (!pendingDirections.empty())
+        {
+            direction = pendingDirections.front();
+            pendingDirections.pop_front();
+        }
     }
 
     if (this->size == this->positions.size())
     {
         this->positions.pop_back();
     }
+
     this->positions.insert(this->positions.begin(), {this->headPosition.x, this->headPosition.y});
 
     switch (this->direction)
@@ -57,17 +73,25 @@ void Snake::update(std::vector<Apple> &apples, Grid &grille)
     if (std::find(positions.begin(), positions.end(), headPosition) != positions.end())
     {
         this->dead();
+        score -= 4;
     }
 
     if (grille.getMurs()[headPosition.x][headPosition.y])
     {
         this->dead();
+        score -= 4;
+    }
+
+    if (possibleTiles[headPosition.x][headPosition.y] == false)
+    {
+        this->dead();
+        score -= 4;
     }
 }
 
 void Snake::draw(sf::RenderWindow &window, float tileSize)
 {
-    sf::Color snakeColor = sf::Color(255, 0, 0);
+    sf::Color snakeColor = this->color;
     sf::Color deadColor = sf::Color(100, 100, 100);
 
     sf::RectangleShape head = sf::RectangleShape({tileSize - 2, tileSize - 2});
@@ -95,6 +119,66 @@ void Snake::draw(sf::RenderWindow &window, float tileSize)
     }
 }
 
+Directions Snake::chooseDirection(const std::vector<std::vector<bool>> &possibleTiles, const Apple &closestApple, const Grid &grille)
+{
+    const int width = grille.getWidth();
+    const int height = grille.getHeight();
+    const int x = static_cast<int>(headPosition.x);
+    const int y = static_cast<int>(headPosition.y);
+    const auto wrap = [](int coordinate, int limit)
+    {
+        return (coordinate % limit + limit) % limit;
+    };
+
+    const int eastX = wrap(x + 1, width);
+    const int westX = wrap(x - 1, width);
+    const int southY = wrap(y + 1, height);
+    const int northY = wrap(y - 1, height);
+
+    if (headPosition.x < closestApple.getPosition().x && possibleTiles[eastX][y])
+    {
+        return EAST;
+    }
+    else if (headPosition.x > closestApple.getPosition().x && possibleTiles[westX][y])
+    {
+        return WEST;
+    }
+    else if (headPosition.y < closestApple.getPosition().y && possibleTiles[x][southY])
+    {
+        return SOUTH;
+    }
+    else if (headPosition.y > closestApple.getPosition().y && possibleTiles[x][northY])
+    {
+        return NORTH;
+    }
+
+    // If the snake cannot move towards the apple, choose a random valid direction
+    std::vector<Directions> validDirections;
+    if (possibleTiles[eastX][y])
+    {
+        validDirections.push_back(EAST);
+    }
+    if (possibleTiles[westX][y])
+    {
+        validDirections.push_back(WEST);
+    }
+    if (possibleTiles[x][southY])
+    {
+        validDirections.push_back(SOUTH);
+    }
+    if (possibleTiles[x][northY])
+    {
+        validDirections.push_back(NORTH);
+    }
+
+    if (!validDirections.empty())
+    {
+        return validDirections[rand() % validDirections.size()];
+    }
+
+    return this->direction;
+}
+
 void Snake::setFacing(const Directions direction)
 {
     if (pendingDirections.size() >= 2)
@@ -108,7 +192,22 @@ void Snake::setFacing(const Directions direction)
         pendingDirections.push_back(direction);
 }
 
-void Snake::dead()
+std::vector<glm::vec2> &Snake::getPositions()
 {
-    this->isDead = true;
+    return this->positions;
+}
+
+const std::vector<glm::vec2> &Snake::getPositions() const
+{
+    return this->positions;
+}
+
+glm::vec2 Snake::getHeadPosition() const
+{
+    return this->headPosition;
+}
+
+float Snake::getScore() const
+{
+    return this->score;
 }

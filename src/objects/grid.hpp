@@ -1,3 +1,5 @@
+#pragma once
+
 #include <vector>
 #include <SFML/Graphics.hpp>
 #include <random>
@@ -7,7 +9,7 @@
 class Grid
 {
 private:
-    const int appleLimit = 1;
+    const int appleLimit = 2;
 
     float tileSize;
     int width;
@@ -24,13 +26,13 @@ public:
 
     void draw(sf::RenderWindow &window);
 
-    void update();
+    void update(const std::vector<std::vector<bool>> &availableTiles);
 
     bool setWidth(int size);
     bool setHeight(int size);
 
-    int getWidth();
-    int getHeight();
+    int getWidth() const;
+    int getHeight() const;
 
     std::vector<Apple> &getApples();
     std::vector<std::vector<bool>> &getMurs();

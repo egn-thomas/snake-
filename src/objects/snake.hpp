@@ -1,5 +1,8 @@
+#pragma once
+
 #include <SFML/Graphics.hpp>
 #include <deque>
+#include <vector>
 #include <vector>
 #include <glm/glm.hpp>
 #include "directions.hpp"
@@ -8,9 +11,11 @@
 class Snake
 {
 private:
-    bool isAI;
+    const bool isAI;
+    const sf::Color color;
 
     int size = 10;
+    float score = 1;
 
     glm::vec2 headPosition;
     std::vector<glm::vec2> positions;
@@ -21,14 +26,20 @@ private:
     bool isDead = false;
 
 public:
-    Snake(bool isAI, Directions direction, glm::vec2 headPosition, std::vector<glm::vec2> positions);
+    Snake(bool isAI, Directions direction, glm::vec2 headPosition, std::vector<glm::vec2> positions, sf::Color color);
     ~Snake();
 
-    void update(std::vector<Apple> &apples, Grid &grille);
-
+    void update(std::vector<Apple> &apples, Grid &grille, const std::vector<std::vector<bool>> &possibleTiles);
     void draw(sf::RenderWindow &window, float tileSize);
 
+    Directions chooseDirection(const std::vector<std::vector<bool>> &possibleTiles, const Apple &closestApple, const Grid &grille);
     void dead();
 
     void setFacing(const Directions direction);
+
+    float getScore() const;
+
+    glm::vec2 getHeadPosition() const;
+    std::vector<glm::vec2> &getPositions();
+    const std::vector<glm::vec2> &getPositions() const;
 };

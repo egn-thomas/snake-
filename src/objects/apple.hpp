@@ -1,3 +1,5 @@
+#pragma once
+
 #include <SFML/Graphics.hpp>
 #include <glm/vec2.hpp>
 
@@ -13,5 +15,5 @@ public:
 
     void draw(sf::RenderWindow &window, float tileSize);
 
-    glm::vec2 getPosition();
+    glm::vec2 getPosition() const;
 };

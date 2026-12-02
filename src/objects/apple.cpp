@@ -17,7 +17,7 @@ void Apple::draw(sf::RenderWindow &window, float tileSize)
     window.draw(apple);
 }
 
-glm::vec2 Apple::getPosition()
+glm::vec2 Apple::getPosition() const
 {
     return {this->position.x, this->position.y};
 }
