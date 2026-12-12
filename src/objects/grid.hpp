@@ -27,6 +27,7 @@ public:
     void draw(sf::RenderWindow &window);
 
     void update(const std::vector<std::vector<bool>> &availableTiles);
+    void resetRound();
 
     bool setWidth(int size);
     bool setHeight(int size);

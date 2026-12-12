@@ -1,5 +1,11 @@
 #include "gameManager.hpp"
 
+/**
+ * Constructeur du GameManager
+ * @brief Le gameManager est responsable de la gestion de la grille et des serpents. Il initialise les serpents et met à jour les tuiles disponibles pour chaque serpent.
+ * @param grille une référence vers la grille de jeu
+ * @param snakes une référence vers la liste des serpents
+ */
 GameManager::GameManager(Grid grille, std::vector<Snake> snakes) : grille(grille), snakes(snakes)
 {
     possibleTiles.resize(this->grille.getWidth(), std::vector<bool>(this->grille.getHeight(), true));
@@ -40,6 +46,14 @@ std::vector<std::vector<bool>> GameManager::getPossibleTiles()
 std::vector<Snake> &GameManager::getSnakes()
 {
     return this->snakes;
+}
+
+void GameManager::resetRound()
+{
+    for (Snake &snake : this->snakes)
+        snake.resetRound();
+
+    this->grille.resetRound();
 }
 
 void GameManager::initSnakes()

@@ -17,6 +17,9 @@ private:
     int size = 10;
     float score = 1;
 
+    const Directions initialDirection;
+    const glm::vec2 initialHeadPosition;
+    const std::vector<glm::vec2> initialPositions;
     glm::vec2 headPosition;
     std::vector<glm::vec2> positions;
 
@@ -31,6 +34,7 @@ public:
 
     void update(std::vector<Apple> &apples, Grid &grille, const std::vector<std::vector<bool>> &possibleTiles);
     void draw(sf::RenderWindow &window, float tileSize);
+    void resetRound();
 
     Directions chooseDirection(const std::vector<std::vector<bool>> &possibleTiles, const Apple &closestApple, const Grid &grille);
     void dead();

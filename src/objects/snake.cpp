@@ -1,7 +1,15 @@
 #include "snake.hpp"
 #include <algorithm>
 
-Snake::Snake(bool isAI, Directions direction, glm::vec2 headPosition, std::vector<glm::vec2> positions, sf::Color color) : isAI(isAI), direction(direction), headPosition(headPosition), positions(positions), color(color)
+/**
+ * Constructeur du serpent
+ * @param isAI Indique si le serpent est contrôlé par l'IA ou par le joueur
+ * @param direction Direction initiale du serpent
+ * @param headPosition Position initiale de la tête du serpent
+ * @param positions Positions initiales du corps du serpent
+ * @param color Couleur du serpent
+ */
+Snake::Snake(bool isAI, Directions direction, glm::vec2 headPosition, std::vector<glm::vec2> positions, sf::Color color) : isAI(isAI), color(color), initialDirection(direction), initialHeadPosition(headPosition), initialPositions(positions), direction(direction), headPosition(headPosition), positions(positions)
 {
 }
 
@@ -9,11 +17,20 @@ Snake::~Snake()
 {
 }
 
+/**
+ * Immobilise le serpent et le marque comme mort
+ */
 void Snake::dead()
 {
     this->isDead = true;
 }
 
+/**
+ * Met à jour l'état du serpent, y compris sa position, sa taille et son score
+ * @param apples Référence à la liste des pommes présentes sur la grille
+ * @param grille Référence à la grille de jeu
+ * @param possibleTiles Référence à la grille indiquant les tuiles disponibles pour le serpent
+ */
 void Snake::update(std::vector<Apple> &apples, Grid &grille, const std::vector<std::vector<bool>> &possibleTiles)
 {
     if (this->isDead)
@@ -32,7 +49,7 @@ void Snake::update(std::vector<Apple> &apples, Grid &grille, const std::vector<s
         }
     }
 
-    if (this->isAI)
+    if (this->isAI && !apples.empty())
     {
         direction = chooseDirection(possibleTiles, apples.front(), grille);
     }
@@ -89,6 +106,24 @@ void Snake::update(std::vector<Apple> &apples, Grid &grille, const std::vector<s
     }
 }
 
+/**
+ * À la fin des 30 sec, ramène les serpents à leur état initial pour le début de la prochaine manche.
+ */
+void Snake::resetRound()
+{
+    this->size = 10;
+    this->headPosition = this->initialHeadPosition;
+    this->positions = this->initialPositions;
+    this->direction = this->initialDirection;
+    this->pendingDirections.clear();
+    this->isDead = false;
+}
+
+/**
+ * Affiche le serpent dans la fenêtre de rendu
+ * @param window une référence vers la fenêtre de rendu
+ * @param tileSize la taille des cases de la grille pour que le serpent fasse la meme taille
+ */
 void Snake::draw(sf::RenderWindow &window, float tileSize)
 {
     sf::Color snakeColor = this->color;
@@ -119,6 +154,13 @@ void Snake::draw(sf::RenderWindow &window, float tileSize)
     }
 }
 
+/**
+ * La ligique de choix de direction du serpent IA. Le serpent va toujours vers la pomme la plus proche, sauf si il y a un mur ou un autre serpent sur le chemin.
+ * @param possibleTiles une référence vers la grille indiquant les tuiles disponibles pour le serpent
+ * @param closestApple une référence vers la pomme la plus proche du serpent
+ * @param grille une référence vers la grille de jeu
+ * @return la direction choisie par le serpent IA
+ */
 Directions Snake::chooseDirection(const std::vector<std::vector<bool>> &possibleTiles, const Apple &closestApple, const Grid &grille)
 {
     const int width = grille.getWidth();
@@ -179,6 +221,10 @@ Directions Snake::chooseDirection(const std::vector<std::vector<bool>> &possible
     return this->direction;
 }
 
+/**
+ * Permet de définir la direction que le serpent doit prendre. Si le serpent a déjà deux directions en attente, la nouvelle direction ne sera pas ajoutée.
+ * @param direction la direction que le serpent doit prendre
+ */
 void Snake::setFacing(const Directions direction)
 {
     if (pendingDirections.size() >= 2)

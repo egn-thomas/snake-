@@ -1,5 +1,9 @@
 #include "apple.hpp"
 
+/**
+ * Apple est une petite classe représentant une pomme dans le jeu. Elle contient des informations sur sa position et sa valeur, ainsi que des méthodes pour dessiner la pomme à l'écran et obtenir sa position.
+ */
+
 Apple::Apple(glm::vec2 position) : position(position)
 {
 }

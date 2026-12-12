@@ -1,6 +1,10 @@
 #include "eventManager.hpp"
 #include <iostream>
 
+/**
+ * L'EventManager est responsable de la gestion des événements du jeu, tels que les entrées clavier et les actions du joueur. Il interagit avec la fenêtre de rendu et le serpent contrôlé par le joueur pour mettre à jour l'état du jeu en fonction des événements reçus.
+ */
+
 EventManager::EventManager()
 {
 }

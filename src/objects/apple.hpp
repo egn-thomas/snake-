@@ -6,7 +6,6 @@
 class Apple
 {
 private:
-    int value = 3;
     glm::vec2 position;
 
 public:

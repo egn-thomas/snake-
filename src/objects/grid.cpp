@@ -3,7 +3,7 @@
 #include <stdexcept>
 
 /**
- * @brief Crées une grille avec une largeur, une hauteur et génère le tableau de rectangles correspondant
+ * Crées une grille avec une largeur, une hauteur et génère le tableau de rectangles correspondant
  */
 Grid::Grid(int width, int height, float tileSize) : width(width), height(height), tileSize(tileSize)
 {
@@ -60,6 +60,9 @@ Grid::~Grid()
 {
 }
 
+/**
+ * Met a jour la grille en y ajoutant les pommes.
+ */
 void Grid::update(const std::vector<std::vector<bool>> &availableTiles)
 {
     if (this->apples.size() < this->appleLimit)
@@ -85,8 +88,7 @@ void Grid::update(const std::vector<std::vector<bool>> &availableTiles)
                 const bool hasApple = std::any_of(this->apples.begin(), this->apples.end(), [x, y](const Apple &apple)
                                                   {
                                                       const glm::vec2 position = apple.getPosition();
-                                                      return position.x == x && position.y == y;
-                                                  });
+                                                      return position.x == x && position.y == y; });
                 if (!hasApple)
                     freeTiles.emplace_back(x, y);
             }
@@ -100,6 +102,14 @@ void Grid::update(const std::vector<std::vector<bool>> &availableTiles)
         std::uniform_int_distribution<std::size_t> distribution(0, freeTiles.size() - 1);
         this->apples.emplace_back(freeTiles[distribution(gen)]);
     }
+}
+
+/**
+ * À la fin des 30 sec, supprime toutes les pommes de la grille pour le début de la prochaine manche.
+ */
+void Grid::resetRound()
+{
+    this->apples.clear();
 }
 
 /**
@@ -126,6 +136,7 @@ bool Grid::setWidth(int size)
     else
     {
         throw std::invalid_argument("size doit être strictement positif");
+        return false;
     }
 }
 

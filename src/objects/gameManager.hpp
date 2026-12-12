@@ -17,6 +17,7 @@ public:
     std::vector<std::vector<bool>> getPossibleTiles();
 
     void initSnakes();
+    void resetRound();
 
     Grid &getGrille();
     std::vector<Snake> &getSnakes();
