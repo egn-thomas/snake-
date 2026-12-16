@@ -1,5 +1,7 @@
 #include "gameManager.hpp"
 
+#include <optional>
+
 /**
  * Constructeur du GameManager
  * @brief Le gameManager est responsable de la gestion de la grille et des serpents. Il initialise les serpents et met à jour les tuiles disponibles pour chaque serpent.
@@ -44,6 +46,32 @@ std::vector<std::vector<bool>> GameManager::getPossibleTiles()
     return possibleTiles;
 }
 
+void GameManager::updateSnakes(int levelNumber)
+{
+    int diamondConsumptions = 0;
+    std::vector<Fruit> &fruits = this->grille.getFruits();
+
+    for (Snake &snake : this->snakes)
+    {
+        const int appleValue = levelNumber * (this->applesEatenThisLevel + 1);
+        const std::optional<FruitType> consumedFruit =
+            snake.update(fruits, this->grille, getPossibleTiles(), appleValue);
+        if (!consumedFruit)
+            continue;
+
+        if (*consumedFruit == FruitType::Apple)
+            ++this->applesEatenThisLevel;
+        else if (*consumedFruit == FruitType::Diamond)
+            ++diamondConsumptions;
+    }
+
+    for (int i = 0; i < diamondConsumptions; ++i)
+    {
+        for (Snake &snake : this->snakes)
+            snake.reverseDirection(this->grille.getWidth(), this->grille.getHeight());
+    }
+}
+
 std::vector<std::vector<bool>> GameManager::getReservedTiles() const
 {
     std::vector<std::vector<bool>> reservedTiles(
@@ -67,6 +95,7 @@ std::vector<Snake> &GameManager::getSnakes()
 
 void GameManager::resetRound(int levelNumber)
 {
+    this->applesEatenThisLevel = 0;
     for (Snake &snake : this->snakes)
         snake.resetRound();
 

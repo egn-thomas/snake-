@@ -78,11 +78,11 @@ Grid::~Grid()
 }
 
 /**
- * Met a jour la grille en y ajoutant les pommes.
+ * Met a jour la grille en y ajoutant des fruits.
  */
 void Grid::update(const std::vector<std::vector<bool>> &availableTiles)
 {
-    if (this->apples.size() < this->appleLimit)
+    if (this->fruits.size() < this->fruitLimit)
     {
         if (availableTiles.size() != static_cast<std::size_t>(this->width))
         {
@@ -102,11 +102,11 @@ void Grid::update(const std::vector<std::vector<bool>> &availableTiles)
                 if (!availableTiles[x][y])
                     continue;
 
-                const bool hasApple = std::any_of(this->apples.begin(), this->apples.end(), [x, y](const Apple &apple)
+                const bool hasFruit = std::any_of(this->fruits.begin(), this->fruits.end(), [x, y](const Fruit &fruit)
                                                   {
-                                                      const glm::vec2 position = apple.getPosition();
+                                                      const glm::vec2 position = fruit.getPosition();
                                                       return position.x == x && position.y == y; });
-                if (!hasApple)
+                if (!hasFruit)
                     freeTiles.emplace_back(x, y);
             }
         }
@@ -116,17 +116,20 @@ void Grid::update(const std::vector<std::vector<bool>> &availableTiles)
 
         std::random_device rd;
         std::mt19937 gen(rd());
-        std::uniform_int_distribution<std::size_t> distribution(0, freeTiles.size() - 1);
-        this->apples.emplace_back(freeTiles[distribution(gen)]);
+        std::uniform_int_distribution<std::size_t> positionDistribution(0, freeTiles.size() - 1);
+        std::discrete_distribution<int> fruitDistribution({80, 15, 5});
+        const auto position = freeTiles[positionDistribution(gen)];
+        const auto type = static_cast<FruitType>(fruitDistribution(gen));
+        this->fruits.emplace_back(position, type);
     }
 }
 
 /**
- * À la fin des 30 sec, supprime toutes les pommes de la grille pour le début de la prochaine manche.
+ * Supprime tous les fruits de la grille pour le début du niveau suivant.
  */
 void Grid::resetRound()
 {
-    this->apples.clear();
+    this->fruits.clear();
 }
 
 void Grid::generateWalls(int levelNumber,
@@ -247,9 +250,9 @@ int Grid::getHeight() const
     return (height);
 }
 
-std::vector<Apple> &Grid::getApples()
+std::vector<Fruit> &Grid::getFruits()
 {
-    return this->apples;
+    return this->fruits;
 }
 
 std::vector<std::vector<bool>> &Grid::getMurs()

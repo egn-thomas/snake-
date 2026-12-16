@@ -2,7 +2,7 @@
 
 #include <SFML/Graphics.hpp>
 #include <deque>
-#include <vector>
+#include <optional>
 #include <vector>
 #include <glm/glm.hpp>
 #include "directions.hpp"
@@ -32,19 +32,24 @@ public:
     Snake(bool isAI, Directions direction, glm::vec2 headPosition, std::vector<glm::vec2> positions, sf::Color color);
     ~Snake();
 
-    void update(std::vector<Apple> &apples, Grid &grille, const std::vector<std::vector<bool>> &possibleTiles);
+    std::optional<FruitType> update(std::vector<Fruit> &fruits, Grid &grille,
+                                    const std::vector<std::vector<bool>> &possibleTiles,
+                                    int appleValue);
     void draw(sf::RenderWindow &window, float tileSize);
     void resetRound();
+    void reverseDirection(int gridWidth, int gridHeight);
 
-    Directions chooseDirection(const std::vector<std::vector<bool>> &possibleTiles, const Apple &closestApple, const Grid &grille);
+    Directions chooseDirection(const std::vector<std::vector<bool>> &possibleTiles,
+                               const Fruit &closestFruit, const Grid &grille);
     void dead();
 
     void setFacing(const Directions direction);
 
     float getScore() const;
+    sf::Color getColor() const;
 
     glm::vec2 getHeadPosition() const;
     std::vector<glm::vec2> &getPositions();
     const std::vector<glm::vec2> &getPositions() const;
-    Apple getClosestApple(std::vector<Apple> &apples);
+    Fruit getClosestFruit(std::vector<Fruit> &fruits);
 };

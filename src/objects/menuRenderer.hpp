@@ -6,6 +6,13 @@
 
 #include "highScoreManager.hpp"
 
+struct SnakeScoreDisplay
+{
+    std::string label;
+    float score;
+    sf::Color color;
+};
+
 class MenuRenderer
 {
 public:
@@ -20,6 +27,8 @@ public:
     void drawNameEntry(sf::RenderWindow &window, const sf::String &name) const;
     void drawSummary(sf::RenderWindow &window, float score,
                      const std::string &message) const;
+    void drawCurrentScores(sf::RenderWindow &window,
+                           const std::vector<SnakeScoreDisplay> &scores) const;
 
 private:
     sf::Font font;

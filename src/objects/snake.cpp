@@ -27,32 +27,44 @@ void Snake::dead()
 
 /**
  * Met à jour l'état du serpent, y compris sa position, sa taille et son score
- * @param apples Référence à la liste des pommes présentes sur la grille
+ * @param fruits Référence aux fruits présents sur la grille
  * @param grille Référence à la grille de jeu
  * @param possibleTiles Référence à la grille indiquant les tuiles disponibles pour le serpent
+ * @param appleValue Valeur de la prochaine pomme consommée
  */
-void Snake::update(std::vector<Apple> &apples, Grid &grille, const std::vector<std::vector<bool>> &possibleTiles)
+std::optional<FruitType> Snake::update(std::vector<Fruit> &fruits, Grid &grille,
+                                       const std::vector<std::vector<bool>> &possibleTiles,
+                                       int appleValue)
 {
     if (this->isDead)
-        return;
+        return std::nullopt;
 
-    for (size_t i = 0; i < apples.size(); ++i)
+    std::optional<FruitType> consumedFruit;
+    for (size_t i = 0; i < fruits.size(); ++i)
     {
-        if (this->headPosition == apples[i].getPosition())
+        if (this->headPosition == fruits[i].getPosition())
         {
-            this->size *= 1.2;
-            this->score *= 1.5;
+            const FruitType type = fruits[i].getType();
+            if (type == FruitType::Apple)
+            {
+                this->size += appleValue;
+                this->score += appleValue;
+            }
+            else if (type == FruitType::Banana)
+            {
+                this->score *= 1.2f;
+            }
 
-            apples.erase(apples.begin() + i);
-
+            fruits.erase(fruits.begin() + i);
+            consumedFruit = type;
             break;
         }
     }
 
-    if (this->isAI && !apples.empty())
+    if (this->isAI && !fruits.empty())
     {
-        Apple closestApple = this->getClosestApple(apples);
-        direction = chooseDirection(possibleTiles, closestApple, grille);
+        Fruit closestFruit = this->getClosestFruit(fruits);
+        direction = chooseDirection(possibleTiles, closestFruit, grille);
     }
     else
     {
@@ -105,6 +117,7 @@ void Snake::update(std::vector<Apple> &apples, Grid &grille, const std::vector<s
         this->dead();
         score -= 4;
     }
+    return consumedFruit;
 }
 
 /**
@@ -118,6 +131,36 @@ void Snake::resetRound()
     this->direction = this->initialDirection;
     this->pendingDirections.clear();
     this->isDead = false;
+}
+
+void Snake::reverseDirection(int gridWidth, int gridHeight)
+{
+    if (positions.empty())
+        return;
+
+    const glm::vec2 previousHead = headPosition;
+    headPosition = positions.back();
+    positions.pop_back();
+    std::reverse(positions.begin(), positions.end());
+    positions.push_back(previousHead);
+    pendingDirections.clear();
+
+    const glm::vec2 nextSegment = positions.front();
+    const int deltaX = (static_cast<int>(nextSegment.x) - static_cast<int>(headPosition.x) +
+                        gridWidth) %
+                       gridWidth;
+    const int deltaY = (static_cast<int>(nextSegment.y) - static_cast<int>(headPosition.y) +
+                        gridHeight) %
+                       gridHeight;
+
+    if (deltaX == 1)
+        direction = WEST;
+    else if (deltaX == gridWidth - 1)
+        direction = EAST;
+    else if (deltaY == 1)
+        direction = NORTH;
+    else if (deltaY == gridHeight - 1)
+        direction = SOUTH;
 }
 
 /**
@@ -162,7 +205,8 @@ void Snake::draw(sf::RenderWindow &window, float tileSize)
  * @param grille une référence vers la grille de jeu
  * @return la direction choisie par le serpent IA
  */
-Directions Snake::chooseDirection(const std::vector<std::vector<bool>> &possibleTiles, const Apple &closestApple, const Grid &grille)
+Directions Snake::chooseDirection(const std::vector<std::vector<bool>> &possibleTiles,
+                                  const Fruit &closestFruit, const Grid &grille)
 {
     const int width = grille.getWidth();
     const int height = grille.getHeight();
@@ -178,19 +222,19 @@ Directions Snake::chooseDirection(const std::vector<std::vector<bool>> &possible
     const int southY = wrap(y + 1, height);
     const int northY = wrap(y - 1, height);
 
-    if (headPosition.x < closestApple.getPosition().x && possibleTiles[eastX][y])
+    if (headPosition.x < closestFruit.getPosition().x && possibleTiles[eastX][y])
     {
         return EAST;
     }
-    else if (headPosition.x > closestApple.getPosition().x && possibleTiles[westX][y])
+    else if (headPosition.x > closestFruit.getPosition().x && possibleTiles[westX][y])
     {
         return WEST;
     }
-    else if (headPosition.y < closestApple.getPosition().y && possibleTiles[x][southY])
+    else if (headPosition.y < closestFruit.getPosition().y && possibleTiles[x][southY])
     {
         return SOUTH;
     }
-    else if (headPosition.y > closestApple.getPosition().y && possibleTiles[x][northY])
+    else if (headPosition.y > closestFruit.getPosition().y && possibleTiles[x][northY])
     {
         return NORTH;
     }
@@ -259,18 +303,25 @@ float Snake::getScore() const
     return this->score;
 }
 
-Apple Snake::getClosestApple(std::vector<Apple> &apples)
+sf::Color Snake::getColor() const
+{
+    return this->color;
+}
+
+Fruit Snake::getClosestFruit(std::vector<Fruit> &fruits)
 {
     float currentBestDistance = 1000000;
-    Apple closestApple;
-    for (Apple apple : apples)
+    Fruit closestFruit;
+    for (const Fruit &fruit : fruits)
     {
-        float distance = (std::pow(this->getHeadPosition().x - apple.getPosition().x, 2) + std::pow(this->getHeadPosition().y - apple.getPosition().y, 2)) / 2;
+        float distance = (std::pow(this->getHeadPosition().x - fruit.getPosition().x, 2) +
+                          std::pow(this->getHeadPosition().y - fruit.getPosition().y, 2)) /
+                         2;
         if (currentBestDistance > distance)
         {
-            closestApple = apple;
+            closestFruit = fruit;
             currentBestDistance = distance;
         }
     }
-    return closestApple;
+    return closestFruit;
 }

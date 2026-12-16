@@ -9,6 +9,7 @@ private:
     Grid grille;
 
     std::vector<std::vector<bool>> possibleTiles;
+    int applesEatenThisLevel = 0;
 
     std::vector<std::vector<bool>> getReservedTiles() const;
 
@@ -17,6 +18,7 @@ public:
     ~GameManager();
 
     std::vector<std::vector<bool>> getPossibleTiles();
+    void updateSnakes(int levelNumber);
 
     void initSnakes();
     void resetRound(int levelNumber);

@@ -83,6 +83,32 @@ void MenuRenderer::drawSummary(sf::RenderWindow &window, float score,
     window.display();
 }
 
+void MenuRenderer::drawCurrentScores(
+    sf::RenderWindow &window, const std::vector<SnakeScoreDisplay> &scores) const
+{
+    if (scores.empty())
+        return;
+
+    constexpr float barHeight = 34.0f;
+    const sf::Vector2u windowSize = window.getSize();
+    const float windowWidth = static_cast<float>(windowSize.x);
+    sf::RectangleShape background({windowWidth, barHeight});
+    background.setPosition(0.0f, static_cast<float>(windowSize.y) - barHeight);
+    background.setFillColor(sf::Color(0, 0, 0, 210));
+    window.draw(background);
+
+    const float sectionWidth = windowWidth / static_cast<float>(scores.size());
+    for (std::size_t i = 0; i < scores.size(); ++i)
+    {
+        std::ostringstream text;
+        text << scores[i].label << ": " << std::fixed << std::setprecision(1)
+             << scores[i].score;
+        drawCenteredText(window, text.str(), 18, scores[i].color,
+                         sectionWidth * (static_cast<float>(i) + 0.5f),
+                         static_cast<float>(windowSize.y) - barHeight + 7.0f);
+    }
+}
+
 bool MenuRenderer::loadFont()
 {
     const std::vector<std::string> candidates = {

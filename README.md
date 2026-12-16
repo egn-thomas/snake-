@@ -31,6 +31,16 @@ nouveau sur **Espace** pour reprendre ou sur **Echap** pour quitter.
 Une partie se joue sur trois niveaux de 30 secondes, chacun avec une disposition
 de murs définie dans le code. Les scores s'additionnent entre les niveaux.
 
+Les fruits apparaissent selon les probabilités suivantes : pomme 80 %, banane
+15 % et diamant 5 %.
+
+- La pomme ajoute au score et à la longueur du serpent un nombre de points égal
+  au numéro de la pomme consommée multiplié par le niveau. Le compteur est partagé
+  par tous les serpents et remis à zéro à chaque niveau.
+- La banane multiplie par 1,2 le score du serpent qui la mange.
+- Le diamant inverse physiquement le corps de tous les serpents : leur queue
+  devient leur tête.
+
 ## Choix principaux
 
 Étant donné que j'avais déjà développé plusieurs jeux en C++ avec SFML, j'ai choisi de continuer à utiliser cette bibliothèque pour ce projet. Cela m'a permis de me concentrer sur l'architecture du projet en essayant de respecter les principes SOLID et d'utiliser des concepts de programmation orientée objet.
@@ -39,17 +49,21 @@ C'est pourquoi j'ai choisi de passer directement par la création de l'interface
 
 Un autre axe de réflexion a été la création d'IA qui jouent contre le joueur. Plutôt qu'une IA qui essayait d'attaquer le joueur (comme il était quéstion dans l'une des améliorations proposées), j'ai préféré créer une IA qui joue de la manière la plus otimale possible, ce qui me parraissait algorithmiquement plus intéressant.
 
+## Difficultés rencontrées
+
+J'ai rencontré des difficultés concernant l'organisation des dépendances entre les classes. En effet j'ai fait le choix de laisser le main gérer une partie de la logique du jeu afin de ne pas "sur-ingenieurer" le jeu. Cependant, au moment de la création des menus et des differrents status du jeu, j'ai commencé à avoir des vrais problèmes concernant la lisibilité du code et la gestion des dépendances. J'ai donc du revoir l'architecture de mon projet pour que le main ne fasse plus que lancer le jeu et que la logique soit gérée par une classe `GameApplication` qui coordonne les différents états du jeu.
+
 ## Organisation du projet
 
 - `main.cpp` lance l'application via `GameApplication`.
 - `gameApplication` coordonne les états du jeu, les événements, les niveaux et les manches.
-- `gameManager` initialise et réinitialise les serpents et la grille entre les niveaux.
-- `grid` gère les cases, les pommes et les dispositions fixes de murs des trois niveaux.
+- `grid` gère les cases, l'apparition des fruits et les dispositions fixes des murs.
 - `snake` contient le comportement du joueur et des serpents contrôlés par l'IA. `directions.hpp` définit leurs directions.
+- `fruit` représente et dessine les pommes, bananes et diamants.
+- `gameManager` coordonne les serpents, notamment le compteur global de pommes et l'effet du diamant.
 - `eventManager` traduit les entrées clavier en commandes pour le serpent du joueur.
 - `menuRenderer` affiche le menu de démarrage, le menu pause, la saisie du nom et le bilan de partie.
 - `highScoreManager` lit, trie et enregistre les meilleurs scores dans `scores.json`.
-- `apple` représente les pommes consommées pendant la partie.
 
 `CMakeLists.txt` configure la compilation et lie le projet à SFML. Les fichiers sources sont regroupés par responsabilité dans `src/objects`.
 
@@ -61,5 +75,4 @@ Un autre axe de réflexion a été la création d'IA qui jouent contre le joueur
 
 ## TODO
 
-- Plusieurs fruits avec des effets différents (bonus de vitesse, ralentissement, etc.)
 - Plusieurs tailles de grille (petite, moyenne, grande)

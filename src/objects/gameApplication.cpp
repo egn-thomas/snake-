@@ -185,11 +185,9 @@ void GameApplication::update(sf::Time elapsed)
     }
 
     accumulator += elapsed;
-    std::vector<Apple> &apples = gameManager.getGrille().getApples();
     while (accumulator >= moveInterval)
     {
-        for (Snake &snake : gameManager.getSnakes())
-            snake.update(apples, gameManager.getGrille(), gameManager.getPossibleTiles());
+        gameManager.updateSnakes(levelNumber);
         accumulator -= moveInterval;
     }
     gameManager.getGrille().update(gameManager.getPossibleTiles());
@@ -256,11 +254,20 @@ void GameApplication::render()
     {
         window.clear();
         gameManager.getGrille().draw(window);
-        std::vector<Apple> &apples = gameManager.getGrille().getApples();
-        for (Apple &apple : apples)
-            apple.draw(window, tileSize);
+        std::vector<Fruit> &fruits = gameManager.getGrille().getFruits();
+        for (Fruit &fruit : fruits)
+            fruit.draw(window, tileSize);
         for (Snake &snake : gameManager.getSnakes())
             snake.draw(window, tileSize);
+
+        std::vector<SnakeScoreDisplay> scores;
+        const std::vector<Snake> &snakes = gameManager.getSnakes();
+        for (std::size_t i = 0; i < snakes.size(); ++i)
+        {
+            const std::string label = i == 0 ? "Joueur" : "IA " + std::to_string(i);
+            scores.push_back({label, snakes[i].getScore(), snakes[i].getColor()});
+        }
+        menuRenderer.drawCurrentScores(window, scores);
         window.display();
     }
 }

@@ -3,12 +3,12 @@
 #include <vector>
 #include <SFML/Graphics.hpp>
 
-#include "apple.hpp"
+#include "fruit.hpp"
 
 class Grid
 {
 private:
-    const int appleLimit = 2;
+    const int fruitLimit = 2;
 
     float tileSize;
     int width;
@@ -17,7 +17,7 @@ private:
     std::vector<std::vector<sf::RectangleShape>> tuiles{};
     std::vector<std::vector<bool>> murs{};
 
-    std::vector<Apple> apples;
+    std::vector<Fruit> fruits;
 
     bool isBoundaryWall(int x, int y) const;
     void updateTile(int x, int y);
@@ -38,6 +38,6 @@ public:
     int getWidth() const;
     int getHeight() const;
 
-    std::vector<Apple> &getApples();
+    std::vector<Fruit> &getFruits();
     std::vector<std::vector<bool>> &getMurs();
 };
