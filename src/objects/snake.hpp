@@ -46,4 +46,5 @@ public:
     glm::vec2 getHeadPosition() const;
     std::vector<glm::vec2> &getPositions();
     const std::vector<glm::vec2> &getPositions() const;
+    Apple getClosestApple(std::vector<Apple> &apples);
 };

@@ -51,7 +51,8 @@ void Snake::update(std::vector<Apple> &apples, Grid &grille, const std::vector<s
 
     if (this->isAI && !apples.empty())
     {
-        direction = chooseDirection(possibleTiles, apples.front(), grille);
+        Apple closestApple = this->getClosestApple(apples);
+        direction = chooseDirection(possibleTiles, closestApple, grille);
     }
     else
     {
@@ -256,4 +257,20 @@ glm::vec2 Snake::getHeadPosition() const
 float Snake::getScore() const
 {
     return this->score;
+}
+
+Apple Snake::getClosestApple(std::vector<Apple> &apples)
+{
+    float currentBestDistance = 1000000;
+    Apple closestApple;
+    for (Apple apple : apples)
+    {
+        float distance = (std::pow(this->getHeadPosition().x - apple.getPosition().x, 2) + std::pow(this->getHeadPosition().y - apple.getPosition().y, 2)) / 2;
+        if (currentBestDistance > distance)
+        {
+            closestApple = apple;
+            currentBestDistance = distance;
+        }
+    }
+    return closestApple;
 }

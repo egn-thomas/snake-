@@ -8,6 +8,10 @@ Apple::Apple(glm::vec2 position) : position(position)
 {
 }
 
+Apple::Apple() : position({0, 0})
+{
+}
+
 Apple::~Apple()
 {
 }

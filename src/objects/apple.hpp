@@ -10,6 +10,7 @@ private:
 
 public:
     Apple(glm::vec2 position);
+    Apple();
     ~Apple();
 
     void draw(sf::RenderWindow &window, float tileSize);

@@ -1,0 +1,261 @@
+#include "gameApplication.hpp"
+
+#include <iostream>
+#include <vector>
+
+namespace
+{
+constexpr int tileSize = 15;
+constexpr int totalRounds = 1;
+}
+
+/**
+ * @brief Construit la fenetre et initialise les composants du jeu.
+ */
+GameApplication::GameApplication()
+    : window(sf::VideoMode(1500, 750), "Snake"),
+      gameManager(Grid(100, 50, tileSize), std::vector<Snake>()),
+      scoreManager("scores.json"),
+      roundDuration(sf::seconds(30)),
+      moveInterval(sf::milliseconds(100))
+{
+}
+
+/**
+ * @brief Initialise l'application puis execute sa boucle principale.
+ */
+int GameApplication::run()
+{
+    if (!menuRenderer.isReady())
+    {
+        std::cerr << menuRenderer.getError() << std::endl;
+        return 1;
+    }
+    if (!scoreManager.isAvailable())
+        std::cerr << scoreManager.getError() << std::endl;
+
+    window.setFramerateLimit(60);
+    gameManager.getGrille().update(gameManager.getPossibleTiles());
+
+    while (window.isOpen())
+    {
+        const sf::Time elapsed = frameClock.restart();
+        sf::Event event;
+        while (window.pollEvent(event))
+            processEvent(event);
+
+        if (!window.isOpen())
+            break;
+
+        if (spaceKeyHeld && !sf::Keyboard::isKeyPressed(sf::Keyboard::Space))
+            spaceKeyHeld = false;
+
+        update(elapsed);
+        render();
+    }
+    return 0;
+}
+
+/**
+ * @brief Traite un evenement et applique les transitions d'etat associees.
+ */
+void GameApplication::processEvent(const sf::Event &event)
+{
+    if (event.type == sf::Event::Closed)
+    {
+        window.close();
+        return;
+    }
+
+    if (state == State::Menu && event.type == sf::Event::KeyPressed)
+    {
+        if (event.key.code == sf::Keyboard::Enter)
+        {
+            state = State::Playing;
+            roundNumber = 1;
+            accumulator = sf::Time::Zero;
+            roundElapsed = sf::Time::Zero;
+            roundClock.restart();
+            frameClock.restart();
+        }
+        else if (event.key.code == sf::Keyboard::Escape)
+        {
+            window.close();
+        }
+    }
+    else if (state == State::Playing)
+    {
+        if (event.type == sf::Event::KeyPressed &&
+            event.key.code == sf::Keyboard::Space && !spaceKeyHeld)
+        {
+            spaceKeyHeld = true;
+            roundElapsed += roundClock.restart();
+            accumulator = sf::Time::Zero;
+            state = State::Paused;
+        }
+        else
+        {
+            eventManager.update(window, event, gameManager.getSnakes()[0]);
+        }
+    }
+    else if (state == State::Paused && event.type == sf::Event::KeyPressed)
+    {
+        if (event.key.code == sf::Keyboard::Space && !spaceKeyHeld)
+        {
+            spaceKeyHeld = true;
+            state = State::Playing;
+            accumulator = sf::Time::Zero;
+            roundClock.restart();
+            frameClock.restart();
+        }
+        else if (event.key.code == sf::Keyboard::Escape)
+        {
+            window.close();
+        }
+    }
+    else if (state == State::NameEntry)
+    {
+        handleNameEntryEvent(event);
+    }
+    else if (state == State::Summary && event.type == sf::Event::KeyPressed &&
+             event.key.code == sf::Keyboard::Escape)
+    {
+        window.close();
+    }
+}
+
+/**
+ * @brief Gere la saisie, la validation ou l'annulation du nom du joueur.
+ */
+void GameApplication::handleNameEntryEvent(const sf::Event &event)
+{
+    if (event.type == sf::Event::TextEntered)
+    {
+        if (event.text.unicode >= 32 && event.text.unicode != 127 &&
+            playerName.getSize() < 16)
+            playerName += event.text.unicode;
+        return;
+    }
+    if (event.type != sf::Event::KeyPressed)
+        return;
+
+    if (event.key.code == sf::Keyboard::BackSpace)
+    {
+        if (!playerName.isEmpty())
+            playerName.erase(playerName.getSize() - 1);
+    }
+    else if (event.key.code == sf::Keyboard::Enter && !playerName.isEmpty())
+    {
+        const auto utf8Name = playerName.toUtf8();
+        const std::string name(utf8Name.begin(), utf8Name.end());
+        if (scoreManager.record(name, gameManager.getSnakes()[0].getScore()))
+        {
+            summaryMessage = "Score ajoute au classement !";
+        }
+        else
+        {
+            summaryMessage = scoreManager.getError();
+            std::cerr << summaryMessage << std::endl;
+        }
+        state = State::Summary;
+    }
+    else if (event.key.code == sf::Keyboard::Escape)
+    {
+        summaryMessage = "Enregistrement annule.";
+        state = State::Summary;
+    }
+}
+
+/**
+ * @brief Met a jour la manche en cours et ses elements a intervalle fixe.
+ */
+void GameApplication::update(sf::Time elapsed)
+{
+    if (state != State::Playing)
+        return;
+
+    if (roundElapsed + roundClock.getElapsedTime() >= roundDuration)
+    {
+        finishRound();
+        if (state != State::Playing)
+            return;
+    }
+
+    accumulator += elapsed;
+    std::vector<Apple> &apples = gameManager.getGrille().getApples();
+    while (accumulator >= moveInterval)
+    {
+        for (Snake &snake : gameManager.getSnakes())
+            snake.update(apples, gameManager.getGrille(), gameManager.getPossibleTiles());
+        accumulator -= moveInterval;
+    }
+    gameManager.getGrille().update(gameManager.getPossibleTiles());
+}
+
+/**
+ * @brief Termine la manche ou lance le parcours de sauvegarde du score.
+ */
+void GameApplication::finishRound()
+{
+    if (roundNumber < totalRounds)
+    {
+        ++roundNumber;
+        gameManager.resetRound();
+        accumulator = sf::Time::Zero;
+        roundElapsed = sf::Time::Zero;
+        roundClock.restart();
+        gameManager.getGrille().update(gameManager.getPossibleTiles());
+    }
+    else if (!scoreManager.isAvailable())
+    {
+        summaryMessage = scoreManager.getError();
+        state = State::Summary;
+    }
+    else if (scoreManager.qualifies(gameManager.getSnakes()[0].getScore()))
+    {
+        playerName.clear();
+        state = State::NameEntry;
+    }
+    else
+    {
+        summaryMessage = "Votre score n'entre pas dans le top 10.";
+        state = State::Summary;
+    }
+}
+
+/**
+ * @brief Affiche la vue correspondant a l'etat actuel de l'application.
+ */
+void GameApplication::render()
+{
+    if (state == State::Menu)
+    {
+        menuRenderer.drawMainMenu(window, scoreManager.getScores(),
+                                  scoreManager.isAvailable() ? "" : scoreManager.getError());
+    }
+    else if (state == State::Paused)
+    {
+        menuRenderer.drawPauseMenu(window, scoreManager.getScores(),
+                                   scoreManager.isAvailable() ? "" : scoreManager.getError());
+    }
+    else if (state == State::NameEntry)
+    {
+        menuRenderer.drawNameEntry(window, playerName);
+    }
+    else if (state == State::Summary)
+    {
+        menuRenderer.drawSummary(window, gameManager.getSnakes()[0].getScore(),
+                                 summaryMessage);
+    }
+    else
+    {
+        window.clear();
+        gameManager.getGrille().draw(window);
+        std::vector<Apple> &apples = gameManager.getGrille().getApples();
+        for (Apple &apple : apples)
+            apple.draw(window, tileSize);
+        for (Snake &snake : gameManager.getSnakes())
+            snake.draw(window, tileSize);
+        window.display();
+    }
+}
