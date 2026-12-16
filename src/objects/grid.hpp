@@ -2,7 +2,6 @@
 
 #include <vector>
 #include <SFML/Graphics.hpp>
-#include <random>
 
 #include "apple.hpp"
 
@@ -20,6 +19,9 @@ private:
 
     std::vector<Apple> apples;
 
+    bool isBoundaryWall(int x, int y) const;
+    void updateTile(int x, int y);
+
 public:
     Grid(int witdh, int height, float tileSize);
     ~Grid();
@@ -28,6 +30,7 @@ public:
 
     void update(const std::vector<std::vector<bool>> &availableTiles);
     void resetRound();
+    void generateWalls(int levelNumber, const std::vector<std::vector<bool>> &reservedTiles);
 
     bool setWidth(int size);
     bool setHeight(int size);

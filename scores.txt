@@ -1,5 +1,0 @@
-Bilan final
- | Serpent 1: 3.4
- | Serpent 2: 2.2
- | Serpent 3: 3.4
- | Serpent 4: 1.0

@@ -11,6 +11,7 @@ GameManager::GameManager(Grid grille, std::vector<Snake> snakes) : grille(grille
     possibleTiles.resize(this->grille.getWidth(), std::vector<bool>(this->grille.getHeight(), true));
 
     initSnakes();
+    this->grille.generateWalls(1, getReservedTiles());
 }
 
 GameManager::~GameManager()
@@ -43,17 +44,34 @@ std::vector<std::vector<bool>> GameManager::getPossibleTiles()
     return possibleTiles;
 }
 
+std::vector<std::vector<bool>> GameManager::getReservedTiles() const
+{
+    std::vector<std::vector<bool>> reservedTiles(
+        this->grille.getWidth(), std::vector<bool>(this->grille.getHeight(), false));
+
+    for (const Snake &snake : this->snakes)
+    {
+        const glm::vec2 head = snake.getHeadPosition();
+        reservedTiles[static_cast<int>(head.x)][static_cast<int>(head.y)] = true;
+        for (const glm::vec2 &position : snake.getPositions())
+            reservedTiles[static_cast<int>(position.x)][static_cast<int>(position.y)] = true;
+    }
+
+    return reservedTiles;
+}
+
 std::vector<Snake> &GameManager::getSnakes()
 {
     return this->snakes;
 }
 
-void GameManager::resetRound()
+void GameManager::resetRound(int levelNumber)
 {
     for (Snake &snake : this->snakes)
         snake.resetRound();
 
     this->grille.resetRound();
+    this->grille.generateWalls(levelNumber, getReservedTiles());
 }
 
 void GameManager::initSnakes()

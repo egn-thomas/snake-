@@ -31,21 +31,21 @@ private:
     MenuRenderer menuRenderer;
 
     State state = State::Menu;
-    int roundNumber = 1;
+    int levelNumber = 1;
     bool spaceKeyHeld = false;
     sf::String playerName;
     std::string summaryMessage;
 
     sf::Clock frameClock;
-    sf::Clock roundClock;
+    sf::Clock levelClock;
     sf::Time accumulator = sf::Time::Zero;
-    sf::Time roundElapsed = sf::Time::Zero;
-    sf::Time roundDuration;
+    sf::Time levelElapsed = sf::Time::Zero;
+    sf::Time levelDuration;
     sf::Time moveInterval;
 
     void processEvent(const sf::Event &event);
     void update(sf::Time elapsed);
     void render();
-    void finishRound();
+    void finishLevel();
     void handleNameEntryEvent(const sf::Event &event);
 };

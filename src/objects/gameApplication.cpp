@@ -1,12 +1,13 @@
 #include "gameApplication.hpp"
 
 #include <iostream>
+#include <string>
 #include <vector>
 
 namespace
 {
 constexpr int tileSize = 15;
-constexpr int totalRounds = 1;
+constexpr int totalLevels = 3;
 }
 
 /**
@@ -16,7 +17,7 @@ GameApplication::GameApplication()
     : window(sf::VideoMode(1500, 750), "Snake"),
       gameManager(Grid(100, 50, tileSize), std::vector<Snake>()),
       scoreManager("scores.json"),
-      roundDuration(sf::seconds(30)),
+      levelDuration(sf::seconds(30)),
       moveInterval(sf::milliseconds(100))
 {
 }
@@ -72,10 +73,12 @@ void GameApplication::processEvent(const sf::Event &event)
         if (event.key.code == sf::Keyboard::Enter)
         {
             state = State::Playing;
-            roundNumber = 1;
+            levelNumber = 1;
             accumulator = sf::Time::Zero;
-            roundElapsed = sf::Time::Zero;
-            roundClock.restart();
+            levelElapsed = sf::Time::Zero;
+            window.setTitle("Snake - Niveau " + std::to_string(levelNumber) +
+                            "/" + std::to_string(totalLevels));
+            levelClock.restart();
             frameClock.restart();
         }
         else if (event.key.code == sf::Keyboard::Escape)
@@ -89,7 +92,7 @@ void GameApplication::processEvent(const sf::Event &event)
             event.key.code == sf::Keyboard::Space && !spaceKeyHeld)
         {
             spaceKeyHeld = true;
-            roundElapsed += roundClock.restart();
+            levelElapsed += levelClock.restart();
             accumulator = sf::Time::Zero;
             state = State::Paused;
         }
@@ -105,7 +108,7 @@ void GameApplication::processEvent(const sf::Event &event)
             spaceKeyHeld = true;
             state = State::Playing;
             accumulator = sf::Time::Zero;
-            roundClock.restart();
+            levelClock.restart();
             frameClock.restart();
         }
         else if (event.key.code == sf::Keyboard::Escape)
@@ -174,9 +177,9 @@ void GameApplication::update(sf::Time elapsed)
     if (state != State::Playing)
         return;
 
-    if (roundElapsed + roundClock.getElapsedTime() >= roundDuration)
+    if (levelElapsed + levelClock.getElapsedTime() >= levelDuration)
     {
-        finishRound();
+        finishLevel();
         if (state != State::Playing)
             return;
     }
@@ -195,15 +198,17 @@ void GameApplication::update(sf::Time elapsed)
 /**
  * @brief Termine la manche ou lance le parcours de sauvegarde du score.
  */
-void GameApplication::finishRound()
+void GameApplication::finishLevel()
 {
-    if (roundNumber < totalRounds)
+    if (levelNumber < totalLevels)
     {
-        ++roundNumber;
-        gameManager.resetRound();
+        ++levelNumber;
+        window.setTitle("Snake - Niveau " + std::to_string(levelNumber) +
+                        "/" + std::to_string(totalLevels));
+        gameManager.resetRound(levelNumber);
         accumulator = sf::Time::Zero;
-        roundElapsed = sf::Time::Zero;
-        roundClock.restart();
+        levelElapsed = sf::Time::Zero;
+        levelClock.restart();
         gameManager.getGrille().update(gameManager.getPossibleTiles());
     }
     else if (!scoreManager.isAvailable())

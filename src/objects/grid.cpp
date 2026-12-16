@@ -1,6 +1,51 @@
 #include "grid.hpp"
 #include <algorithm>
+#include <random>
 #include <stdexcept>
+
+namespace
+{
+struct WallRectangle
+{
+    int x;
+    int y;
+    int width;
+    int height;
+};
+
+const std::vector<WallRectangle> &wallsForLevel(int levelNumber)
+{
+    static const std::vector<std::vector<WallRectangle>> layouts = {
+        {
+            {24, 9, 18, 1},
+            {56, 8, 1, 16},
+            {67, 24, 20, 1},
+            {17, 34, 1, 12},
+            {48, 40, 18, 1},
+        },
+        {
+            {24, 7, 1, 20},
+            {34, 15, 22, 1},
+            {57, 8, 1, 12},
+            {68, 30, 22, 1},
+            {82, 18, 1, 12},
+            {49, 38, 1, 9},
+        },
+        {
+            {13, 16, 1, 22},
+            {26, 8, 20, 1},
+            {32, 17, 1, 18},
+            {39, 26, 23, 1},
+            {64, 13, 1, 28},
+            {72, 38, 20, 1},
+            {44, 43, 15, 1},
+        }};
+
+    if (levelNumber < 1 || levelNumber > static_cast<int>(layouts.size()))
+        throw std::invalid_argument("Le niveau doit etre compris entre 1 et 3.");
+    return layouts[static_cast<std::size_t>(levelNumber - 1)];
+}
+}
 
 /**
  * Crées une grille avec une largeur, une hauteur et génère le tableau de rectangles correspondant
@@ -16,42 +61,14 @@ Grid::Grid(int width, int height, float tileSize) : width(width), height(height)
 
     tuiles.resize(width);
 
-    for (int i = 0; i < width; i++)
+    for (int x = 0; x < width; ++x)
     {
-        tuiles[i].resize(height);
+        tuiles[x].resize(height);
 
-        for (int j = 0; j < height; j++)
+        for (int y = 0; y < height; ++y)
         {
-            if (i == 0 && j < 15 ||
-                i == 0 && j > this->height - 15 ||
-                i == this->width - 1 && j < 15 ||
-                i == this->width - 1 && j > this->height - 15 ||
-                j == 0 && i < 15 ||
-                j == 0 && i > this->width - 15 ||
-                j == this->height - 1 && i < 15 ||
-                j == this->height - 1 && i > this->width - 15)
-            {
-                murs[i][j] = true;
-            }
-
-            sf::RectangleShape rectangle;
-
-            if (murs[i][j])
-            {
-                rectangle = sf::RectangleShape({this->tileSize, this->tileSize});
-                rectangle.setPosition({tileSize * i, tileSize * j});
-                rectangle.setFillColor(sf::Color(50, 0, 50));
-            }
-            else
-            {
-                rectangle = sf::RectangleShape({this->tileSize - 2, this->tileSize - 2});
-                rectangle.setPosition({tileSize * i + 1, tileSize * j + 1});
-                rectangle.setFillColor(sf::Color(20, 20, 20));
-                rectangle.setOutlineThickness(1);
-                rectangle.setOutlineColor(sf::Color(0, 0, 0, 150));
-            }
-
-            tuiles[i][j] = rectangle;
+            murs[x][y] = isBoundaryWall(x, y);
+            updateTile(x, y);
         }
     }
 }
@@ -110,6 +127,73 @@ void Grid::update(const std::vector<std::vector<bool>> &availableTiles)
 void Grid::resetRound()
 {
     this->apples.clear();
+}
+
+void Grid::generateWalls(int levelNumber,
+                         const std::vector<std::vector<bool>> &reservedTiles)
+{
+    const std::vector<WallRectangle> &layout = wallsForLevel(levelNumber);
+    if (reservedTiles.size() != static_cast<std::size_t>(width))
+        throw std::invalid_argument("reservedTiles doit correspondre aux dimensions de la grille");
+
+    for (int x = 0; x < width; ++x)
+    {
+        if (reservedTiles[x].size() != static_cast<std::size_t>(height))
+            throw std::invalid_argument("reservedTiles doit correspondre aux dimensions de la grille");
+
+        for (int y = 0; y < height; ++y)
+            murs[x][y] = isBoundaryWall(x, y);
+    }
+
+    for (const WallRectangle &wall : layout)
+    {
+        const int right = std::min(width, wall.x + wall.width);
+        const int bottom = std::min(height, wall.y + wall.height);
+        for (int x = std::max(0, wall.x); x < right; ++x)
+        {
+            for (int y = std::max(0, wall.y); y < bottom; ++y)
+            {
+                if (!reservedTiles[x][y])
+                    murs[x][y] = true;
+            }
+        }
+    }
+
+    for (int x = 0; x < width; ++x)
+        for (int y = 0; y < height; ++y)
+            updateTile(x, y);
+}
+
+bool Grid::isBoundaryWall(int x, int y) const
+{
+    return (x == 0 && y < 15) ||
+           (x == 0 && y > height - 15) ||
+           (x == width - 1 && y < 15) ||
+           (x == width - 1 && y > height - 15) ||
+           (y == 0 && x < 15) ||
+           (y == 0 && x > width - 15) ||
+           (y == height - 1 && x < 15) ||
+           (y == height - 1 && x > width - 15);
+}
+
+void Grid::updateTile(int x, int y)
+{
+    sf::RectangleShape &rectangle = tuiles[x][y];
+    if (murs[x][y])
+    {
+        rectangle.setSize({tileSize, tileSize});
+        rectangle.setPosition({tileSize * x, tileSize * y});
+        rectangle.setFillColor(sf::Color(50, 0, 50));
+        rectangle.setOutlineThickness(0);
+    }
+    else
+    {
+        rectangle.setSize({tileSize - 2, tileSize - 2});
+        rectangle.setPosition({tileSize * x + 1, tileSize * y + 1});
+        rectangle.setFillColor(sf::Color(20, 20, 20));
+        rectangle.setOutlineThickness(1);
+        rectangle.setOutlineColor(sf::Color(0, 0, 0, 150));
+    }
 }
 
 /**

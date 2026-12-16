@@ -10,6 +10,8 @@ private:
 
     std::vector<std::vector<bool>> possibleTiles;
 
+    std::vector<std::vector<bool>> getReservedTiles() const;
+
 public:
     GameManager(Grid grille, std::vector<Snake> snakes);
     ~GameManager();
@@ -17,7 +19,7 @@ public:
     std::vector<std::vector<bool>> getPossibleTiles();
 
     void initSnakes();
-    void resetRound();
+    void resetRound(int levelNumber);
 
     Grid &getGrille();
     std::vector<Snake> &getSnakes();
