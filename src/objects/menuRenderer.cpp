@@ -33,12 +33,30 @@ const std::string &MenuRenderer::getError() const
 
 void MenuRenderer::drawMainMenu(sf::RenderWindow &window,
                                const std::vector<HighScore> &scores,
-                               const std::string &leaderboardError) const
+                               const std::string &leaderboardError,
+                               const std::string &gridSize, bool wallsAvailable,
+                               bool wallsEnabled) const
 {
     window.clear(backgroundColor);
-    drawLeaderboardMenu(window, "SNAKE", scores, leaderboardError, "ENTREE : jouer");
-    drawCenteredText(window, "ECHAP : quitter", 18, sf::Color(180, 180, 180),
-                     windowCenterX, 680.0f);
+    drawCenteredText(window, "SNAKE", 56, accentColor, windowCenterX, 35.0f);
+    drawLeaderboard(window, scores, 215.0f);
+    drawCenteredText(window, "Taille de la grille : " + gridSize,
+                     20, sf::Color::White, windowCenterX, 535.0f);
+
+    const std::string wallsLabel = wallsAvailable
+                                       ? "Murs : " + std::string(wallsEnabled ? "actives" : "desactives")
+                                       : "Murs : disponibles uniquement sur la grande grille";
+    drawCenteredText(window, wallsLabel, 18, sf::Color(210, 210, 210),
+                     windowCenterX, 570.0f);
+    if (!leaderboardError.empty())
+    {
+        drawCenteredText(window, "Classement indisponible : " + leaderboardError,
+                         15, sf::Color(255, 130, 130), windowCenterX, 603.0f);
+    }
+    drawCenteredText(window, "Gauche / droite : choisir   |   Entree : jouer",
+                     18, sf::Color::White, windowCenterX, 640.0f);
+    drawCenteredText(window, "M : murs (grande grille)   |   Echap : quitter",
+                     16, sf::Color(180, 180, 180), windowCenterX, 680.0f);
     window.display();
 }
 
@@ -80,6 +98,8 @@ void MenuRenderer::drawSummary(sf::RenderWindow &window, float score,
     drawCenteredText(window, message, 18, sf::Color(220, 220, 220), windowCenterX, 205.0f);
     drawCenteredText(window, "ECHAP : quitter", 18, sf::Color(180, 180, 180),
                      windowCenterX, 250.0f);
+    drawCenteredText(window, "R ou Entree : nouvelle partie et configuration",
+                     18, sf::Color::White, windowCenterX, 295.0f);
     window.display();
 }
 

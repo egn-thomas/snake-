@@ -67,7 +67,7 @@ Grid::Grid(int width, int height, float tileSize) : width(width), height(height)
 
         for (int y = 0; y < height; ++y)
         {
-            murs[x][y] = isBoundaryWall(x, y);
+            murs[x][y] = false;
             updateTile(x, y);
         }
     }

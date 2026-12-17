@@ -21,7 +21,9 @@ public:
     bool isReady() const;
     const std::string &getError() const;
     void drawMainMenu(sf::RenderWindow &window, const std::vector<HighScore> &scores,
-                      const std::string &leaderboardError) const;
+                      const std::string &leaderboardError,
+                      const std::string &gridSize, bool wallsAvailable,
+                      bool wallsEnabled) const;
     void drawPauseMenu(sf::RenderWindow &window, const std::vector<HighScore> &scores,
                        const std::string &leaderboardError) const;
     void drawNameEntry(sf::RenderWindow &window, const sf::String &name) const;

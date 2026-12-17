@@ -8,12 +8,14 @@
  * @param grille une référence vers la grille de jeu
  * @param snakes une référence vers la liste des serpents
  */
-GameManager::GameManager(Grid grille, std::vector<Snake> snakes) : grille(grille), snakes(snakes)
+GameManager::GameManager(Grid grille, std::vector<Snake> snakes, bool wallsEnabled)
+    : snakes(snakes), grille(grille), wallsEnabled(wallsEnabled)
 {
     possibleTiles.resize(this->grille.getWidth(), std::vector<bool>(this->grille.getHeight(), true));
 
     initSnakes();
-    this->grille.generateWalls(1, getReservedTiles());
+    if (this->wallsEnabled)
+        this->grille.generateWalls(1, getReservedTiles());
 }
 
 GameManager::~GameManager()
@@ -100,21 +102,49 @@ void GameManager::resetRound(int levelNumber)
         snake.resetRound();
 
     this->grille.resetRound();
-    this->grille.generateWalls(levelNumber, getReservedTiles());
+    if (this->wallsEnabled)
+        this->grille.generateWalls(levelNumber, getReservedTiles());
 }
 
 void GameManager::initSnakes()
 {
-    Snake player(false, NORTH, {10, 10}, std::vector<glm::vec2>{{10, 11}, {10, 12}, {10, 13}}, sf::Color(255, 0, 0));
+    const int width = this->grille.getWidth();
+    const int height = this->grille.getHeight();
+
+    const int playerX = width / 6;
+    const int playerY = height / 4;
+    Snake player(false, NORTH, {playerX, playerY},
+                 std::vector<glm::vec2>{{playerX, playerY + 1},
+                                        {playerX, playerY + 2},
+                                        {playerX, playerY + 3}},
+                 sf::Color(255, 0, 0));
     this->snakes.push_back(player);
 
-    Snake blueAI(true, SOUTH, {20, 20}, std::vector<glm::vec2>{{20, 21}, {20, 22}, {20, 23}}, sf::Color(0, 0, 255));
+    const int blueX = width / 3;
+    const int blueY = height * 3 / 5;
+    Snake blueAI(true, SOUTH, {blueX, blueY},
+                 std::vector<glm::vec2>{{blueX, blueY - 1},
+                                        {blueX, blueY - 2},
+                                        {blueX, blueY - 3}},
+                 sf::Color(0, 0, 255));
     this->snakes.push_back(blueAI);
 
-    Snake greenAI(true, EAST, {30, 30}, std::vector<glm::vec2>{{29, 30}, {28, 30}, {27, 30}}, sf::Color(0, 255, 0));
+    const int greenX = width * 3 / 5;
+    const int greenY = height / 2;
+    Snake greenAI(true, EAST, {greenX, greenY},
+                  std::vector<glm::vec2>{{greenX - 1, greenY},
+                                         {greenX - 2, greenY},
+                                         {greenX - 3, greenY}},
+                  sf::Color(0, 255, 0));
     this->snakes.push_back(greenAI);
 
-    Snake yellowAI(true, WEST, {40, 40}, std::vector<glm::vec2>{{41, 40}, {42, 40}, {43, 40}}, sf::Color(255, 255, 0));
+    const int yellowX = width * 4 / 5;
+    const int yellowY = height * 4 / 5;
+    Snake yellowAI(true, WEST, {yellowX, yellowY},
+                   std::vector<glm::vec2>{{yellowX + 1, yellowY},
+                                          {yellowX + 2, yellowY},
+                                          {yellowX + 3, yellowY}},
+                   sf::Color(255, 255, 0));
     this->snakes.push_back(yellowAI);
 }
 

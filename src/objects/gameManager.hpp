@@ -10,11 +10,12 @@ private:
 
     std::vector<std::vector<bool>> possibleTiles;
     int applesEatenThisLevel = 0;
+    bool wallsEnabled;
 
     std::vector<std::vector<bool>> getReservedTiles() const;
 
 public:
-    GameManager(Grid grille, std::vector<Snake> snakes);
+    GameManager(Grid grille, std::vector<Snake> snakes, bool wallsEnabled = false);
     ~GameManager();
 
     std::vector<std::vector<bool>> getPossibleTiles();
