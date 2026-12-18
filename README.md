@@ -83,5 +83,5 @@ J'ai rencontré des difficultés concernant l'organisation des dépendances entr
 - Ajout de differrents fruits avec des effets differents.
 - Un tableau des scores (high score) sauvegardé entre les parties
 - Des portes traversables (le serpent réapparaît de l'autre côté) comme dans Pac-Man
-- Une pause
+- Un menu pause
 - Une interface graphique
